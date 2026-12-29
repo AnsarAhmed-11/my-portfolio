@@ -4,6 +4,7 @@ import "./globals.css";
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/sonner";
 import { SITE_CONFIG } from "@/lib/site-config";
+import { SpeedInsights } from '@vercel/speed-insights/next';
 
 const manrope = Manrope({
   subsets: ["latin"],
@@ -101,6 +102,7 @@ export default function RootLayout({
           Skip to main content
         </a>
         <Toaster richColors position="top-center" />
+        <SpeedInsights/>
         {children}
       </body>
     </html>

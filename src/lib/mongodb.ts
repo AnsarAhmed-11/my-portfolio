@@ -19,13 +19,17 @@ if (!globalThis.mongooseCache) {
 }
 
 export function isDatabaseConfigured(): boolean {
-  return Boolean(process.env.MONGODB_URI && process.env.MONGODB_URI.trim().length > 0);
+  return Boolean(
+    process.env.MONGODB_URI && process.env.MONGODB_URI.trim().length > 0,
+  );
 }
 
 export async function connectToDatabase(): Promise<Mongoose> {
   const uri = process.env.MONGODB_URI;
   if (!uri || uri.trim().length === 0) {
-    throw new Error("MONGODB_URI is not configured in server environment variables.");
+    throw new Error(
+      "MONGODB_URI is not configured in server environment variables.",
+    );
   }
 
   if (cached.conn && mongoose.connection.readyState === 1) {

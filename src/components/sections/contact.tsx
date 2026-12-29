@@ -14,10 +14,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import type { z } from "zod";
-import {
-  contactBudgetOptions,
-  contactServiceOptions,
-} from "@/data/portfolio";
+import { contactBudgetOptions, contactServiceOptions } from "@/data/portfolio";
 import {
   buildWhatsAppUrl,
   type PublicSiteSettings,
@@ -130,7 +127,7 @@ export function EnquiryForm({
       toast.success(
         emailConfirmed
           ? "Enquiry submitted and email notification sent."
-          : "Enquiry saved successfully."
+          : "Enquiry saved successfully.",
       );
       reset({
         name: "",
@@ -272,7 +269,11 @@ export function EnquiryForm({
             {...register("service")}
           >
             {contactServiceOptions.map((option) => (
-              <option key={option} value={option} className="bg-elevated text-ink">
+              <option
+                key={option}
+                value={option}
+                className="bg-elevated text-ink"
+              >
                 {option}
               </option>
             ))}
@@ -299,7 +300,11 @@ export function EnquiryForm({
               Select an estimate
             </option>
             {contactBudgetOptions.map((option) => (
-              <option key={option} value={option} className="bg-elevated text-ink">
+              <option
+                key={option}
+                value={option}
+                className="bg-elevated text-ink"
+              >
                 {option}
               </option>
             ))}
