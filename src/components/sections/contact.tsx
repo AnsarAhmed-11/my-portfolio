@@ -327,7 +327,7 @@ export function EnquiryForm({
           rows={compact ? 3 : 4}
           placeholder="Tell us about your website goals, preferred pages, timeline, or any reference links..."
           aria-invalid={Boolean(errors.message)}
-          className={`${inputClass} resize-y`}
+          className={`${inputClass} resize-y min-h-25 max-h-80`}
           {...register("message")}
         />
         {errors.message ? (

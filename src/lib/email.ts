@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { SITE_CONFIG } from "@/lib/site-config";
 import type { EnquiryInput } from "@/lib/validation";
 
 function escapeHtml(value: string): string {
@@ -20,6 +21,13 @@ export function isEmailConfigured(): boolean {
   return Boolean(process.env.RESEND_API_KEY && process.env.RESEND_API_KEY.trim());
 }
 
+export function getNotificationRecipient(): string {
+  return (
+    process.env.CONTACT_NOTIFICATION_EMAIL?.trim() ||
+    "ahmeddevelopers01@gmail.com"
+  );
+}
+
 export async function sendEnquiryNotification(
   enquiry: EnquiryInput & { id: string }
 ): Promise<EmailSendResult> {
@@ -31,9 +39,8 @@ export async function sendEnquiryNotification(
   const from =
     process.env.RESEND_FROM_EMAIL?.trim() ||
     "Ahmed Developers <onboarding@resend.dev>";
-  const to =
-    process.env.CONTACT_NOTIFICATION_EMAIL?.trim() ||
-    "ahmeddevelopers01@gmail.com";
+  const to = getNotificationRecipient();
+  const adminUrl = `${SITE_CONFIG.url}/admin`;
 
   const resend = new Resend(apiKey);
 
@@ -69,7 +76,10 @@ export async function sendEnquiryNotification(
           <p style="margin:0 0 8px;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#d4af6a;">Project Requirements</p>
           <p style="margin:0;color:#cbc5ba;">${safeMessage}</p>
         </div>
-        <p style="margin:20px 0 0;font-size:11px;color:#7a7368;">Reference ID: ${safeId}</p>
+        <div style="margin-top:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <p style="margin:0;font-size:11px;color:#7a7368;">Reference ID: ${safeId}</p>
+          <a href="${escapeHtml(adminUrl)}" style="display:inline-block;padding:8px 14px;background:#d4af6a;color:#0f0e0b;text-decoration:none;font-size:12px;font-weight:600;border-radius:6px;">View in Admin Dashboard</a>
+        </div>
       </div>
     </div>
   </body>
@@ -89,6 +99,7 @@ export async function sendEnquiryNotification(
     enquiry.message,
     ``,
     `Reference ID: ${enquiry.id}`,
+    `Admin Dashboard: ${adminUrl}`,
   ].join("\n");
 
   try {
