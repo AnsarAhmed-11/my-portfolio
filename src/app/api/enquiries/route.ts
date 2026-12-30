@@ -9,7 +9,7 @@ export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   const clientIp = getClientIp(request);
-  const rate = checkRateLimit(`enquiries:${clientIp}`, {
+  const rate = await checkRateLimit(`enquiries:${clientIp}`, {
     limit: 5,
     windowMs: 15 * 60 * 1000,
   });

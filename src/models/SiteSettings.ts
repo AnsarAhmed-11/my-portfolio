@@ -11,16 +11,24 @@ export interface ISocialLinks {
   x?: string;
 }
 
+export const AVAILABILITY_STATUSES = ["available", "limited", "booked"] as const;
+export type AvailabilityStatus = (typeof AVAILABILITY_STATUSES)[number];
+
 export interface ISiteSettings {
   key: string;
   brandName: string;
   contactEmail: string;
   whatsappNumber: string;
   socialLinks: ISocialLinks;
+  availabilityStatus: AvailabilityStatus;
+  availabilityText: string;
   offerEnabled: boolean;
+  offerLabel: string;
   offerStartDate: Date;
   offerEndDate: Date;
   offerPrice: number;
+  seoTitle: string;
+  seoDescription: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -71,9 +79,26 @@ const SiteSettingsSchema = new Schema<ISiteSettings>(
       type: SocialLinksSchema,
       default: () => ({}),
     },
+    availabilityStatus: {
+      type: String,
+      enum: AVAILABILITY_STATUSES,
+      default: "available",
+    },
+    availabilityText: {
+      type: String,
+      trim: true,
+      default: "Available for new projects",
+      maxlength: 120,
+    },
     offerEnabled: {
       type: Boolean,
       default: true,
+    },
+    offerLabel: {
+      type: String,
+      trim: true,
+      default: "New Year 2027 Special",
+      maxlength: 80,
     },
     offerStartDate: {
       type: Date,
@@ -90,6 +115,19 @@ const SiteSettingsSchema = new Schema<ISiteSettings>(
       required: true,
       min: 0,
       default: 1999,
+    },
+    seoTitle: {
+      type: String,
+      trim: true,
+      default: "Ahmed Developers — Web Development Studio & Full Stack Portfolio",
+      maxlength: 120,
+    },
+    seoDescription: {
+      type: String,
+      trim: true,
+      default:
+        "Ahmed Developers builds fast, refined websites, e-commerce stores, and full stack web applications with Next.js and the MERN stack.",
+      maxlength: 320,
     },
   },
   {

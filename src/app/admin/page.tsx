@@ -1,12 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ShieldAlert } from "lucide-react";
-import { isAdminAuthenticated, isAdminConfigured } from "@/lib/admin-auth";
-import { listAdminEnquiries } from "@/lib/admin-enquiries";
+import {
+  isAdminAuthenticated,
+  isAdminConfigured,
+  isSessionSecretConfigured,
+} from "@/lib/admin-auth";
+import {
+  EMPTY_ENQUIRY_STATS,
+  listAdminEnquiries,
+} from "@/lib/admin-enquiries";
 import { getNotificationRecipient, isEmailConfigured } from "@/lib/email";
+import { isDatabaseConfigured } from "@/lib/mongodb";
 import { AdminDashboard } from "@/components/admin/admin-dashboard";
 import { AdminLoginForm } from "@/components/admin/admin-login-form";
 
+export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
@@ -54,13 +63,32 @@ export default async function AdminPage() {
     return <AdminLoginForm />;
   }
 
-  const data = await listAdminEnquiries();
+  let data = {
+    enquiries: [] as Awaited<ReturnType<typeof listAdminEnquiries>>["enquiries"],
+    stats: { ...EMPTY_ENQUIRY_STATS },
+    pagination: { page: 1, pageSize: 20, totalItems: 0, totalPages: 1 },
+    databaseConfigured: isDatabaseConfigured(),
+  };
+  let databaseError: string | null = null;
+
+  try {
+    data = await listAdminEnquiries();
+  } catch (error) {
+    console.error("[AdminPage] Failed to load admin enquiries:", error);
+    databaseError =
+      error instanceof Error && error.message
+        ? error.message
+        : "Unable to connect to MongoDB.";
+  }
 
   return (
     <AdminDashboard
       initialEnquiries={data.enquiries}
       initialStats={data.stats}
+      initialPagination={data.pagination}
       databaseConfigured={data.databaseConfigured}
+      databaseError={databaseError}
+      sessionSecretConfigured={isSessionSecretConfigured()}
       emailConfig={{
         configured: isEmailConfigured(),
         recipient: getNotificationRecipient(),

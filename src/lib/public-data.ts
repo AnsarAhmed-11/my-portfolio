@@ -103,7 +103,7 @@ export async function getPublicSiteSettings(): Promise<PublicSiteSettings> {
     await connectToDatabase();
     const doc = await SiteSettings.findOne({ key: "default" })
       .select(
-        "brandName contactEmail whatsappNumber socialLinks offerEnabled offerStartDate offerEndDate offerPrice"
+        "brandName contactEmail whatsappNumber socialLinks availabilityStatus availabilityText offerEnabled offerLabel offerStartDate offerEndDate offerPrice seoTitle seoDescription"
       )
       .lean();
 
@@ -127,10 +127,15 @@ export async function getPublicSiteSettings(): Promise<PublicSiteSettings> {
           DEFAULT_PUBLIC_SETTINGS.socialLinks.instagram,
         x: doc.socialLinks?.x || DEFAULT_PUBLIC_SETTINGS.socialLinks.x,
       },
+      availabilityStatus:
+        doc.availabilityStatus ?? DEFAULT_PUBLIC_SETTINGS.availabilityStatus,
+      availabilityText:
+        doc.availabilityText || DEFAULT_PUBLIC_SETTINGS.availabilityText,
       offerEnabled:
         typeof doc.offerEnabled === "boolean"
           ? doc.offerEnabled
           : DEFAULT_PUBLIC_SETTINGS.offerEnabled,
+      offerLabel: doc.offerLabel || DEFAULT_PUBLIC_SETTINGS.offerLabel,
       offerStartDate: doc.offerStartDate
         ? new Date(doc.offerStartDate).toISOString()
         : DEFAULT_PUBLIC_SETTINGS.offerStartDate,
@@ -141,6 +146,9 @@ export async function getPublicSiteSettings(): Promise<PublicSiteSettings> {
         typeof doc.offerPrice === "number"
           ? doc.offerPrice
           : DEFAULT_PUBLIC_SETTINGS.offerPrice,
+      seoTitle: doc.seoTitle || DEFAULT_PUBLIC_SETTINGS.seoTitle,
+      seoDescription:
+        doc.seoDescription || DEFAULT_PUBLIC_SETTINGS.seoDescription,
     };
   } catch (error) {
     console.error(

@@ -22,7 +22,7 @@ export async function POST(request: Request) {
   }
 
   const clientIp = getClientIp(request);
-  const rate = checkRateLimit(`admin-login:${clientIp}`, {
+  const rate = await checkRateLimit(`admin-login:${clientIp}`, {
     limit: 10,
     windowMs: 15 * 60 * 1000,
   });

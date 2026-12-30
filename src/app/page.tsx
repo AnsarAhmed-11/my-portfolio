@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Navbar } from "@/components/layout/navbar";
 import { AnnouncementBar } from "@/components/layout/announcement-bar";
 import { Footer } from "@/components/layout/footer";
@@ -13,7 +14,7 @@ import { Testimonials } from "@/components/sections/testimonials";
 import { Faq } from "@/components/sections/faq";
 import { Contact } from "@/components/sections/contact";
 import { faqs } from "@/data/portfolio";
-import { isOfferActive } from "@/lib/site-config";
+import { isOfferActive, SITE_CONFIG } from "@/lib/site-config";
 import {
   getApprovedTestimonials,
   getPublicSiteSettings,
@@ -21,6 +22,30 @@ import {
 } from "@/lib/public-data";
 
 export const revalidate = 60;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getPublicSiteSettings();
+  const title = settings.seoTitle || `${SITE_CONFIG.name} — Web Development Studio & Full Stack Portfolio`;
+  const description = settings.seoDescription || SITE_CONFIG.description;
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      url: SITE_CONFIG.url,
+      siteName: settings.brandName || SITE_CONFIG.name,
+      type: "website",
+      locale: "en_IN",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+    },
+  };
+}
 
 const CAPABILITIES = [
   "Portfolio Websites",
@@ -46,12 +71,13 @@ export default async function HomePage() {
       <AnnouncementBar
         active={offerActive}
         offerPrice={settings.offerPrice}
+        label={settings.offerLabel}
         offerKey={settings.offerEndDate}
       />
       <Navbar />
 
       <main id="main-content" className="flex-1">
-        <Hero />
+        <Hero settings={settings} />
 
         <div
           aria-label="Core capabilities"

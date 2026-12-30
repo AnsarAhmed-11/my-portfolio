@@ -4,6 +4,7 @@ import { SITE_CONFIG } from "@/lib/site-config";
 export function StructuredData({ settings }: { settings?: PublicSiteSettings }) {
   const name = settings?.brandName || SITE_CONFIG.name;
   const email = settings?.contactEmail || SITE_CONFIG.email;
+  const description = settings?.seoDescription || SITE_CONFIG.description;
   const socialLinks = settings?.socialLinks ?? SITE_CONFIG.socialLinks;
   const sameAs = [
     socialLinks.github,
@@ -21,7 +22,7 @@ export function StructuredData({ settings }: { settings?: PublicSiteSettings }) 
         name,
         url: SITE_CONFIG.url,
         email,
-        description: SITE_CONFIG.description,
+        description,
         ...(sameAs.length > 0 ? { sameAs } : {}),
       },
       {
@@ -30,7 +31,7 @@ export function StructuredData({ settings }: { settings?: PublicSiteSettings }) 
         name,
         url: SITE_CONFIG.url,
         email,
-        description: SITE_CONFIG.description,
+        description,
         serviceType: [
           "Portfolio Website Development",
           "Business Website Development",

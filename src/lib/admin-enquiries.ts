@@ -26,6 +26,26 @@ export interface EnquiryStats {
   archived: number;
 }
 
+export const EMPTY_ENQUIRY_STATS: EnquiryStats = {
+  total: 0,
+  new: 0,
+  contacted: 0,
+  quoted: 0,
+  closed: 0,
+  archived: 0,
+};
+
+function toIsoString(value: unknown): string {
+  if (value instanceof Date) {
+    return Number.isNaN(value.getTime()) ? new Date(0).toISOString() : value.toISOString();
+  }
+  if (typeof value === "string" || typeof value === "number") {
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime()) ? new Date(0).toISOString() : parsed.toISOString();
+  }
+  return new Date(0).toISOString();
+}
+
 export function serializeEnquiry(doc: {
   _id: unknown;
   name: string;
@@ -38,8 +58,8 @@ export function serializeEnquiry(doc: {
   source: string;
   status: EnquiryStatus;
   emailNotificationSent: boolean;
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt?: Date | string;
+  updatedAt?: Date | string;
 }): SerializedEnquiry {
   return {
     id: String(doc._id),
@@ -53,8 +73,8 @@ export function serializeEnquiry(doc: {
     source: doc.source ?? "homepage_contact",
     status: doc.status,
     emailNotificationSent: Boolean(doc.emailNotificationSent),
-    createdAt: new Date(doc.createdAt).toISOString(),
-    updatedAt: new Date(doc.updatedAt).toISOString(),
+    createdAt: toIsoString(doc.createdAt),
+    updatedAt: toIsoString(doc.updatedAt),
   };
 }
 
@@ -62,26 +82,38 @@ function escapeRegex(input: string): string {
   return input.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+export interface EnquiryPagination {
+  page: number;
+  pageSize: number;
+  totalItems: number;
+  totalPages: number;
+}
+
 export async function listAdminEnquiries(options?: {
   status?: string;
   search?: string;
+  page?: number;
+  pageSize?: number;
   limit?: number;
 }): Promise<{
   enquiries: SerializedEnquiry[];
   stats: EnquiryStats;
+  pagination: EnquiryPagination;
   databaseConfigured: boolean;
 }> {
-  const emptyStats: EnquiryStats = {
-    total: 0,
-    new: 0,
-    contacted: 0,
-    quoted: 0,
-    closed: 0,
-    archived: 0,
-  };
+  const pageSize = Math.min(
+    Math.max(Math.trunc(options?.pageSize ?? options?.limit ?? 20), 1),
+    100
+  );
+  const requestedPage = Math.max(Math.trunc(options?.page ?? 1), 1);
 
   if (!isDatabaseConfigured()) {
-    return { enquiries: [], stats: emptyStats, databaseConfigured: false };
+    return {
+      enquiries: [],
+      stats: { ...EMPTY_ENQUIRY_STATS },
+      pagination: { page: 1, pageSize, totalItems: 0, totalPages: 1 },
+      databaseConfigured: false,
+    };
   }
 
   await connectToDatabase();
@@ -109,16 +141,24 @@ export async function listAdminEnquiries(options?: {
     ];
   }
 
-  const limit = Math.min(Math.max(options?.limit ?? 100, 1), 500);
-
-  const [docs, grouped] = await Promise.all([
-    Enquiry.find(filter).sort({ createdAt: -1 }).limit(limit).lean(),
+  const [totalItems, grouped] = await Promise.all([
+    Enquiry.countDocuments(filter),
     Enquiry.aggregate<{ _id: EnquiryStatus; count: number }>([
       { $group: { _id: "$status", count: { $sum: 1 } } },
     ]),
   ]);
 
-  const stats: EnquiryStats = { ...emptyStats };
+  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+  const page = Math.min(requestedPage, totalPages);
+  const skip = (page - 1) * pageSize;
+
+  const docs = await Enquiry.find(filter)
+    .sort({ createdAt: -1 })
+    .skip(skip)
+    .limit(pageSize)
+    .lean();
+
+  const stats: EnquiryStats = { ...EMPTY_ENQUIRY_STATS };
   for (const row of grouped) {
     if (row._id in stats) {
       stats[row._id] = row.count;
@@ -129,6 +169,7 @@ export async function listAdminEnquiries(options?: {
   return {
     enquiries: docs.map(serializeEnquiry),
     stats,
+    pagination: { page, pageSize, totalItems, totalPages },
     databaseConfigured: true,
   };
 }

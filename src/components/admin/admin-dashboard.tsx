@@ -6,8 +6,11 @@ import { useRouter } from "next/navigation";
 import {
   Briefcase,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   ExternalLink,
+  FolderKanban,
   Inbox,
   LogOut,
   Mail,
@@ -18,11 +21,20 @@ import {
   RefreshCw,
   Search,
   Send,
+  Settings,
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
-import type { EnquiryStats, SerializedEnquiry } from "@/lib/admin-enquiries";
+import type {
+  EnquiryPagination,
+  EnquiryStats,
+  SerializedEnquiry,
+} from "@/lib/admin-enquiries";
 import { Button } from "@/components/ui/button";
+import { AdminProjectsManager } from "@/components/admin/admin-projects-manager";
+import { AdminSettingsManager } from "@/components/admin/admin-settings-manager";
+
+type AdminTab = "enquiries" | "projects" | "settings";
 
 type EnquiryStatus = SerializedEnquiry["status"];
 
@@ -86,39 +98,54 @@ function formatShortDate(iso: string): string {
 export function AdminDashboard({
   initialEnquiries,
   initialStats,
+  initialPagination = { page: 1, pageSize: 20, totalItems: 0, totalPages: 1 },
   databaseConfigured,
+  databaseError = null,
+  sessionSecretConfigured = true,
   emailConfig,
 }: {
   initialEnquiries: SerializedEnquiry[];
   initialStats: EnquiryStats;
+  initialPagination?: EnquiryPagination;
   databaseConfigured: boolean;
+  databaseError?: string | null;
+  sessionSecretConfigured?: boolean;
   emailConfig: {
     configured: boolean;
     recipient: string;
   };
 }) {
   const router = useRouter();
+  const [activeTab, setActiveTab] = useState<AdminTab>("enquiries");
   const [enquiries, setEnquiries] =
     useState<SerializedEnquiry[]>(initialEnquiries);
   const [stats, setStats] = useState<EnquiryStats>(initialStats);
+  const [pagination, setPagination] =
+    useState<EnquiryPagination>(initialPagination);
+  const [page, setPage] = useState<number>(initialPagination.page);
+  const [dbError, setDbError] = useState<string | null>(databaseError);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(
     initialEnquiries[0]?.id ?? null
   );
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isLoadingList, setIsLoadingList] = useState(false);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [notifyingId, setNotifyingId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const fetchEnquiries = useCallback(
-    async (opts?: { silent?: boolean }) => {
+    async (opts?: { silent?: boolean; targetPage?: number }) => {
       if (!opts?.silent) setIsRefreshing(true);
+      setIsLoadingList(true);
       try {
         const params = new URLSearchParams();
         if (statusFilter !== "all") params.set("status", statusFilter);
         if (searchQuery.trim()) params.set("search", searchQuery.trim());
+        params.set("page", String(opts?.targetPage ?? page));
+        params.set("pageSize", String(pagination.pageSize));
 
         const res = await fetch(`/api/admin/enquiries?${params.toString()}`, {
           cache: "no-store",
@@ -132,17 +159,21 @@ export function AdminDashboard({
         const data = (await res.json()) as {
           enquiries?: SerializedEnquiry[];
           stats?: EnquiryStats;
+          pagination?: EnquiryPagination;
           error?: string;
         };
 
         if (!res.ok) {
+          setDbError(data.error ?? "Failed to refresh applications.");
           toast.error(data.error ?? "Failed to refresh applications.");
           return;
         }
 
+        setDbError(null);
         const nextList = data.enquiries ?? [];
         setEnquiries(nextList);
         if (data.stats) setStats(data.stats);
+        if (data.pagination) setPagination(data.pagination);
         setSelectedId((prev) =>
           prev && nextList.some((item) => item.id === prev)
             ? prev
@@ -152,9 +183,10 @@ export function AdminDashboard({
         toast.error("Unable to reach server.");
       } finally {
         setIsRefreshing(false);
+        setIsLoadingList(false);
       }
     },
-    [router, searchQuery, statusFilter]
+    [page, pagination.pageSize, router, searchQuery, statusFilter]
   );
 
   useEffect(() => {
@@ -261,6 +293,7 @@ export function AdminDashboard({
     { label: "Contacted", value: stats.contacted, key: "contacted" },
     { label: "Quoted", value: stats.quoted, key: "quoted" },
     { label: "Closed", value: stats.closed, key: "closed" },
+    { label: "Archived", value: stats.archived, key: "archived" },
   ];
 
   return (
@@ -338,7 +371,64 @@ export function AdminDashboard({
         </div>
       </header>
 
+      {/* Section Tabs */}
+      <div className="border-b border-line bg-surface/60">
+        <div className="mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto px-4 sm:px-6">
+          {[
+            {
+              id: "enquiries" as const,
+              label: `Applications (${stats.total})`,
+              icon: Inbox,
+            },
+            {
+              id: "projects" as const,
+              label: "Projects",
+              icon: FolderKanban,
+            },
+            {
+              id: "settings" as const,
+              label: "Site Settings",
+              icon: Settings,
+            },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`inline-flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 text-xs font-medium transition-colors sm:text-sm ${
+                  active
+                    ? "border-gold text-gold-light"
+                    : "border-transparent text-ink-muted hover:text-ink"
+                }`}
+              >
+                <Icon className="size-4" />
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+        {!sessionSecretConfigured && (
+          <div className="rounded-lg border border-amber-500/35 bg-amber-500/10 p-4 text-xs text-amber-200">
+            <strong>Security notice:</strong> Set a dedicated{" "}
+            <code className="rounded bg-black/40 px-1.5 py-0.5 font-mono">
+              ADMIN_SESSION_SECRET
+            </code>{" "}
+            in your environment variables for production session signing.
+          </div>
+        )}
+
+        {activeTab === "projects" ? (
+          <AdminProjectsManager databaseConfigured={databaseConfigured} />
+        ) : activeTab === "settings" ? (
+          <AdminSettingsManager databaseConfigured={databaseConfigured} />
+        ) : (
+          <>
         {!databaseConfigured && (
           <div className="rounded-lg border border-amber-500/35 bg-amber-500/10 p-4 text-sm text-amber-200">
             <strong>MongoDB is not configured.</strong> Set{" "}
@@ -349,15 +439,35 @@ export function AdminDashboard({
           </div>
         )}
 
+        {databaseConfigured && dbError && (
+          <div
+            role="alert"
+            className="rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm text-red-200"
+          >
+            <p className="font-semibold text-red-100">
+              Database connection error
+            </p>
+            <p className="mt-1 text-xs text-red-200/90">{dbError}</p>
+            <p className="mt-2 text-xs text-red-200/80">
+              Verify <code className="font-mono">MONGODB_URI</code> in Vercel
+              Environment Variables and ensure MongoDB Atlas Network Access
+              allows Vercel (<code className="font-mono">0.0.0.0/0</code>).
+            </p>
+          </div>
+        )}
+
         {/* KPI Cards */}
-        <section className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+        <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {statCards.map((card) => {
             const active = statusFilter === card.key;
             return (
               <button
                 key={card.key}
                 type="button"
-                onClick={() => setStatusFilter(card.key)}
+                onClick={() => {
+                  setStatusFilter(card.key);
+                  setPage(1);
+                }}
                 className={`rounded-xl border p-4 text-left transition-all ${
                   active
                     ? "border-gold/60 bg-gold-soft/40"
@@ -378,7 +488,10 @@ export function AdminDashboard({
           <div className="flex flex-wrap gap-1.5">
             <button
               type="button"
-              onClick={() => setStatusFilter("all")}
+              onClick={() => {
+                setStatusFilter("all");
+                setPage(1);
+              }}
               className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
                 statusFilter === "all"
                   ? "bg-gold text-[#0f0e0b]"
@@ -391,7 +504,10 @@ export function AdminDashboard({
               <button
                 key={opt.value}
                 type="button"
-                onClick={() => setStatusFilter(opt.value)}
+                onClick={() => {
+                  setStatusFilter(opt.value);
+                  setPage(1);
+                }}
                 className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
                   statusFilter === opt.value
                     ? "bg-gold text-[#0f0e0b]"
@@ -408,7 +524,10 @@ export function AdminDashboard({
             <input
               type="search"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setPage(1);
+              }}
               placeholder="Search name, email, service..."
               className="h-9 w-full rounded-md border border-line-strong bg-elevated pr-3 pl-9 text-sm text-ink placeholder:text-ink-muted/70 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/25"
             />
@@ -416,7 +535,19 @@ export function AdminDashboard({
         </section>
 
         {/* Applications List + Detail View */}
-        {enquiries.length === 0 ? (
+        {isLoadingList && enquiries.length === 0 ? (
+          <div className="grid gap-6 lg:grid-cols-12">
+            <div className="space-y-2.5 lg:col-span-5">
+              {[1, 2, 3, 4].map((n) => (
+                <div
+                  key={n}
+                  className="h-24 animate-pulse rounded-xl border border-line bg-surface"
+                />
+              ))}
+            </div>
+            <div className="h-80 animate-pulse rounded-xl border border-line bg-surface lg:col-span-7" />
+          </div>
+        ) : enquiries.length === 0 ? (
           <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line-strong bg-surface/60 px-6 py-16 text-center">
             <Inbox className="mb-3 size-10 text-ink-muted" />
             <h2 className="text-base font-semibold text-ink">
@@ -493,6 +624,39 @@ export function AdminDashboard({
                   </button>
                 );
               })}
+
+              {pagination.totalPages > 1 && (
+                <div className="flex items-center justify-between rounded-xl border border-line bg-surface px-4 py-3 text-xs text-ink-muted">
+                  <span>
+                    Page {pagination.page} of {pagination.totalPages} (
+                    {pagination.totalItems} total)
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <Button
+                      variant="outline"
+                      size="xs"
+                      disabled={pagination.page <= 1 || isLoadingList}
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    >
+                      <ChevronLeft className="size-3.5" />
+                      Prev
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="xs"
+                      disabled={
+                        pagination.page >= pagination.totalPages || isLoadingList
+                      }
+                      onClick={() =>
+                        setPage((p) => Math.min(pagination.totalPages, p + 1))
+                      }
+                    >
+                      Next
+                      <ChevronRight className="size-3.5" />
+                    </Button>
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Detail Panel */}
@@ -707,6 +871,8 @@ export function AdminDashboard({
               )}
             </div>
           </div>
+        )}
+          </>
         )}
       </main>
     </div>

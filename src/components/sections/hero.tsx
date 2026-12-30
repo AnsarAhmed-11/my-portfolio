@@ -1,11 +1,30 @@
 import Link from "next/link";
 import { ArrowDownRight, ArrowUpRight, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
+import {
+  formatINR,
+  type PublicSiteSettings,
+  SITE_CONFIG,
+} from "@/lib/site-config";
 import { buttonVariants } from "@/components/ui/button";
 import { Container } from "@/components/ui/section";
 import { Reveal } from "@/components/ui/reveal";
 
-export function Hero() {
+const AVAILABILITY_DOT: Record<
+  PublicSiteSettings["availabilityStatus"],
+  { ping: string; dot: string }
+> = {
+  available: { ping: "bg-gold", dot: "bg-gold" },
+  limited: { ping: "bg-amber-400", dot: "bg-amber-400" },
+  booked: { ping: "bg-rose-400", dot: "bg-rose-400" },
+};
+
+export function Hero({ settings }: { settings?: PublicSiteSettings }) {
+  const availabilityStatus = settings?.availabilityStatus ?? "available";
+  const availabilityText =
+    settings?.availabilityText || "Available for new projects";
+  const dotColors = AVAILABILITY_DOT[availabilityStatus] ?? AVAILABILITY_DOT.available;
+  const starterPrice = settings?.offerPrice ?? SITE_CONFIG.offer.price;
   return (
     <section
       id="top"
@@ -22,10 +41,20 @@ export function Hero() {
             <Reveal>
               <div className="inline-flex items-center gap-3 rounded-full border border-line-strong bg-surface/80 px-3.5 py-1.5 font-mono text-[11px] tracking-[0.14em] text-ink-secondary uppercase backdrop-blur-sm">
                 <span className="relative flex size-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-gold opacity-60 motion-reduce:hidden" />
-                  <span className="relative inline-flex size-2 rounded-full bg-gold" />
+                  <span
+                    className={cn(
+                      "absolute inline-flex h-full w-full animate-ping rounded-full opacity-60 motion-reduce:hidden",
+                      dotColors.ping
+                    )}
+                  />
+                  <span
+                    className={cn(
+                      "relative inline-flex size-2 rounded-full",
+                      dotColors.dot
+                    )}
+                  />
                 </span>
-                <span>Available for new projects</span>
+                <span>{availabilityText}</span>
               </div>
             </Reveal>
 
@@ -87,7 +116,7 @@ export function Hero() {
                     Starter Offer
                   </dt>
                   <dd className="mt-1.5 text-sm font-semibold text-gold-light">
-                    From ₹1,999
+                    From {formatINR(starterPrice)}
                   </dd>
                 </div>
                 <div className="col-span-2 sm:col-span-1">

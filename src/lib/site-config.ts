@@ -6,6 +6,8 @@ export type WhatsAppPreset =
   | "custom"
   | "offer";
 
+export type AvailabilityStatus = "available" | "limited" | "booked";
+
 export interface PublicSiteSettings {
   brandName: string;
   contactEmail: string;
@@ -16,10 +18,15 @@ export interface PublicSiteSettings {
     instagram?: string;
     x?: string;
   };
+  availabilityStatus: AvailabilityStatus;
+  availabilityText: string;
   offerEnabled: boolean;
+  offerLabel: string;
   offerStartDate: string;
   offerEndDate: string;
   offerPrice: number;
+  seoTitle: string;
+  seoDescription: string;
 }
 
 export const SITE_CONFIG = {
@@ -122,8 +129,13 @@ export const DEFAULT_PUBLIC_SETTINGS: PublicSiteSettings = {
     instagram: SITE_CONFIG.socialLinks.instagram,
     x: SITE_CONFIG.socialLinks.x,
   },
+  availabilityStatus: "available",
+  availabilityText: "Available for new projects",
   offerEnabled: SITE_CONFIG.offer.enabled,
+  offerLabel: SITE_CONFIG.offer.label,
   offerStartDate: SITE_CONFIG.offer.startDate,
   offerEndDate: SITE_CONFIG.offer.endDate,
   offerPrice: SITE_CONFIG.offer.price,
+  seoTitle: `${SITE_CONFIG.name} — Web Development Studio & Full Stack Portfolio`,
+  seoDescription: SITE_CONFIG.description,
 };
