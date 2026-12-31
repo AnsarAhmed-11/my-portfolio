@@ -13,6 +13,7 @@ import { Pricing } from "@/components/sections/pricing";
 import { Testimonials } from "@/components/sections/testimonials";
 import { Faq } from "@/components/sections/faq";
 import { Contact } from "@/components/sections/contact";
+import { OfferBanner } from "@/components/sections/offer-banner";
 import { faqs } from "@/data/portfolio";
 import { isOfferActive, SITE_CONFIG } from "@/lib/site-config";
 import {
@@ -73,6 +74,7 @@ export default async function HomePage() {
         offerPrice={settings.offerPrice}
         label={settings.offerLabel}
         offerKey={settings.offerEndDate}
+        offerEndDate={settings.offerEndDate}
       />
       <Navbar />
 
@@ -96,6 +98,13 @@ export default async function HomePage() {
         </div>
 
         <About />
+        {offerActive ? (
+          <OfferBanner
+            offerPrice={settings.offerPrice}
+            offerLabel={settings.offerLabel}
+            offerEndDate={settings.offerEndDate}
+          />
+        ) : null}
         <Services />
         <Skills />
         <Projects items={projectList} />

@@ -4,7 +4,6 @@ import {
   ArrowDownRight,
   ArrowLeft,
   ArrowUpRight,
-  Calendar,
   Check,
   Info,
   Mail,
@@ -18,6 +17,7 @@ import { Faq } from "@/components/sections/faq";
 import { EnquiryForm } from "@/components/sections/contact";
 import { Container, Section, SectionLabel } from "@/components/ui/section";
 import { Reveal } from "@/components/ui/reveal";
+import { OfferCountdown } from "@/components/ui/offer-countdown";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
@@ -164,12 +164,18 @@ export default async function NewYearOfferPage() {
                       technical SEO.
                     </p>
 
-                    {formattedEndDate ? (
-                      <p className="mt-5 inline-flex items-center gap-2 font-mono text-xs text-ink-secondary">
-                        <Calendar className="size-3.5 text-gold" />
-                        Offer window open until {formattedEndDate}
+                    {/* Live countdown — large tiles */}
+                    <div className="mt-8 flex flex-col gap-3">
+                      <p className="font-mono text-[10px] tracking-[0.18em] text-ink-muted uppercase">
+                        {formattedEndDate
+                          ? `Offer closes ${formattedEndDate} — time remaining`
+                          : "Offer ends soon — time remaining"}
                       </p>
-                    ) : null}
+                      <OfferCountdown
+                        endDate={new Date(settings.offerEndDate)}
+                        size="large"
+                      />
+                    </div>
 
                     <div className="mt-9 flex flex-col gap-3.5 sm:flex-row sm:items-center">
                       <a

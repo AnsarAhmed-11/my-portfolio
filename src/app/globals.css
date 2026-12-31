@@ -6,11 +6,9 @@
 
 /* --------------------------------------------------------------------------
  * Ahmed Developers — Design Tokens
- * Deep charcoal & near-black with warm champagne/metallic gold accents.
  * -------------------------------------------------------------------------- */
 :root,
 .dark {
-  /* Core studio palette */
   --bg: #0b0b0c;
   --bg-elevated: #111113;
   --surface: #151517;
@@ -26,7 +24,6 @@
   --gold-soft: rgb(212 175 106 / 0.12);
   --gold-ring: rgb(212 175 106 / 0.28);
 
-  /* shadcn/ui semantic tokens (dark-first) */
   --background: #0b0b0c;
   --foreground: #f3efe8;
   --card: #151517;
@@ -47,7 +44,6 @@
   --ring: #d4af6a;
   --radius: 0.5rem;
 
-  /* Charts & sidebar */
   --chart-1: #d4af6a;
   --chart-2: #e7cca0;
   --chart-3: #9c7e47;
@@ -69,7 +65,6 @@
   --font-mono: var(--font-mono-family), "DM Mono", ui-monospace, monospace;
   --font-heading: var(--font-sans-family), "Manrope", system-ui, sans-serif;
 
-  /* Brand color utilities */
   --color-gold: var(--gold);
   --color-gold-light: var(--gold-light);
   --color-gold-dim: var(--gold-dim);
@@ -83,7 +78,6 @@
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
 
-  /* shadcn theme tokens */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -154,21 +148,10 @@
     color: #f9f6f0;
   }
 
-  a {
-    color: inherit;
-    text-decoration: none;
-  }
+  a { color: inherit; text-decoration: none; }
 
-  button,
-  input,
-  textarea,
-  select {
-    font: inherit;
-  }
-
-  button:not(:disabled) {
-    cursor: pointer;
-  }
+  button, input, textarea, select { font: inherit; }
+  button:not(:disabled) { cursor: pointer; }
 
   :focus-visible {
     outline: 2px solid var(--gold);
@@ -176,6 +159,9 @@
   }
 }
 
+/* ============================================================
+   STUDIO BACKGROUNDS
+   ============================================================ */
 .studio-ambient {
   background-image:
     radial-gradient(ellipse 65% 45% at 50% -10%, rgb(212 175 106 / 0.08), transparent 70%),
@@ -189,6 +175,17 @@
   background-size: 72px 72px;
 }
 
+/* Denser hero grid */
+.hero-grid {
+  background-image:
+    linear-gradient(to right, rgb(212 175 106 / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(212 175 106 / 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* ============================================================
+   TEXT EFFECTS
+   ============================================================ */
 .text-gold-gradient {
   background: linear-gradient(135deg, #f0dcb5 0%, #d4af6a 52%, #b08b4c 100%);
   -webkit-background-clip: text;
@@ -196,24 +193,260 @@
   color: transparent;
 }
 
+/* Magic UI shimmer text */
+.shimmer-text {
+  background: linear-gradient(
+    90deg,
+    #9a948a 0%,
+    #f3efe8 30%,
+    #d4af6a 50%,
+    #f3efe8 70%,
+    #9a948a 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer-move 3s linear infinite;
+}
+
+/* Aurora hero background */
+.aurora-bg {
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 50%, rgb(212 175 106 / 0.07) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 20%, rgb(180 140 80 / 0.05) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 60% at 50% 100%, rgb(100 80 40 / 0.08) 0%, transparent 60%);
+}
+
+/* ============================================================
+   BORDER BEAM  (Aceternity style)
+   ============================================================ */
+.border-beam {
+  position: relative;
+  overflow: hidden;
+}
+.border-beam::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--border-beam-angle, 0deg),
+    transparent 0%,
+    transparent 70%,
+    #d4af6a 85%,
+    #f0dcb5 90%,
+    #d4af6a 95%,
+    transparent 100%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: border-beam-rotate 4s linear infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+@property --border-beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes border-beam-rotate {
+  to { --border-beam-angle: 360deg; }
+}
+
+/* ============================================================
+   SPOTLIGHT CARD  (Aceternity style)
+   ============================================================ */
+.spotlight-card {
+  position: relative;
+  overflow: hidden;
+}
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgb(212 175 106 / 0.08),
+    transparent 40%
+  );
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+  z-index: 1;
+}
+.spotlight-card:hover::before { opacity: 1; }
+
+/* ============================================================
+   GLOW CARD
+   ============================================================ */
+.glow-card {
+  position: relative;
+}
+.glow-card::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgb(212 175 106 / 0.3), transparent 50%, rgb(212 175 106 / 0.1));
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  z-index: -1;
+  filter: blur(8px);
+}
+.glow-card:hover::after { opacity: 1; }
+
+/* ============================================================
+   GLOWING INPUT
+   ============================================================ */
+.glow-input:focus {
+  box-shadow:
+    0 0 0 1px rgb(212 175 106 / 0.5),
+    0 0 20px rgb(212 175 106 / 0.1),
+    inset 0 0 10px rgb(212 175 106 / 0.03);
+}
+
+/* ============================================================
+   MAGIC UI MARQUEE
+   ============================================================ */
 @keyframes marquee-scroll {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+.animate-marquee { animation: marquee-scroll 30s linear infinite; }
+
+@keyframes marquee-scroll-slow {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+.animate-marquee-slow { animation: marquee-scroll-slow 50s linear infinite; }
+
+/* Reverse for testimonials second row */
+@keyframes marquee-reverse {
+  from { transform: translateX(-50%); }
+  to   { transform: translateX(0); }
+}
+.animate-marquee-reverse { animation: marquee-reverse 45s linear infinite; }
+
+/* ============================================================
+   SHIMMER BUTTON  (Magic UI)
+   ============================================================ */
+.shimmer-btn {
+  position: relative;
+  overflow: hidden;
+}
+.shimmer-btn::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -75%;
+  width: 50%;
+  height: 200%;
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    rgba(255 255 255 / 0.18) 50%,
+    transparent 60%
+  );
+  transform: skewX(-15deg);
+  animation: shimmer-sweep 2.4s ease-in-out infinite;
+}
+@keyframes shimmer-sweep {
+  0%   { left: -75%; }
+  60%  { left: 125%; }
+  100% { left: 125%; }
 }
 
-.animate-marquee {
-  animation: marquee-scroll 30s linear infinite;
+/* ============================================================
+   FLOAT BADGE
+   ============================================================ */
+@keyframes float-badge {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-6px); }
+}
+.animate-float { animation: float-badge 3s ease-in-out infinite; }
+
+/* ============================================================
+   SHIMMER SWEEP (text version)
+   ============================================================ */
+@keyframes shimmer-move {
+  0%   { background-position: 200% center; }
+  100% { background-position: -200% center; }
 }
 
+/* ============================================================
+   PING DOT
+   ============================================================ */
+@keyframes ping-slow {
+  0%    { transform: scale(1);   opacity: 0.8; }
+  70%   { transform: scale(2.2); opacity: 0;   }
+  100%  { transform: scale(2.2); opacity: 0;   }
+}
+.animate-ping-slow { animation: ping-slow 2.2s cubic-bezier(0,0,0.2,1) infinite; }
+
+/* ============================================================
+   GRADIENT BORDER UTILITY
+   ============================================================ */
+.gradient-border {
+  position: relative;
+  border: 1px solid transparent;
+  background-clip: padding-box;
+}
+.gradient-border::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgb(212 175 106 / 0.4), transparent 60%, rgb(212 175 106 / 0.15));
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* ============================================================
+   NOISE OVERLAY  (adds tactile depth)
+   ============================================================ */
+.noise-overlay::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  opacity: 0.4;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+/* ============================================================
+   BENTO GRID helpers
+   ============================================================ */
+.bento-glow {
+  box-shadow:
+    0 0 0 1px rgb(212 175 106 / 0.12),
+    0 4px 24px -4px rgb(0 0 0 / 0.5),
+    0 0 60px -20px rgb(212 175 106 / 0.08);
+}
+.bento-glow:hover {
+  box-shadow:
+    0 0 0 1px rgb(212 175 106 / 0.3),
+    0 8px 32px -4px rgb(0 0 0 / 0.6),
+    0 0 80px -20px rgb(212 175 106 / 0.18);
+}
+
+/* ============================================================
+   REDUCED MOTION
+   ============================================================ */
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+  html { scroll-behavior: auto; }
+  .animate-marquee,
+  .animate-marquee-slow,
+  .animate-marquee-reverse,
+  .shimmer-btn::after,
+  .shimmer-text,
+  .animate-float,
+  .animate-ping-slow {
+    animation: none !important;
   }
-  .animate-marquee {
-    animation: none;
-  }
+  .border-beam::before { animation: none !important; }
 }

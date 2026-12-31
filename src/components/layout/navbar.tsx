@@ -41,9 +41,9 @@ export function Navbar() {
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 w-full transition-colors duration-300",
+        "sticky top-0 z-40 w-full transition-all duration-300",
         scrolled || menuOpen
-          ? "border-b border-line bg-background/85 backdrop-blur-md"
+          ? "border-b border-line/60 bg-background/80 shadow-[0_1px_0_rgba(39,37,34,0.8),0_8px_32px_-8px_rgba(0,0,0,0.4)] backdrop-blur-xl"
           : "border-b border-transparent bg-transparent"
       )}
     >
