@@ -108,7 +108,7 @@ const SiteSettingsSchema = new Schema<ISiteSettings>(
     offerEndDate: {
       type: Date,
       required: true,
-      default: () => new Date("2027-01-31T23:59:59+05:30"),
+      default: () => new Date("2027-01-15T23:59:59+05:30"),
     },
     offerPrice: {
       type: Number,

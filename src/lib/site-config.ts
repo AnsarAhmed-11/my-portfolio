@@ -54,7 +54,7 @@ export const SITE_CONFIG = {
     startDate:
       process.env.NEXT_PUBLIC_OFFER_START_DATE ?? "2026-12-20T00:00:00+05:30",
     endDate:
-      process.env.NEXT_PUBLIC_OFFER_END_DATE ?? "2027-01-31T23:59:59+05:30",
+      process.env.NEXT_PUBLIC_OFFER_END_DATE ?? "2027-01-15T23:59:59+05:30",
     price: Number(process.env.NEXT_PUBLIC_OFFER_PRICE ?? 1999),
   },
 } as const;

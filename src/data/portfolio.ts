@@ -218,6 +218,22 @@ export const projects: ProjectItem[] = [
     tone: "blue",
     monogram: "O/A",
   },
+  {
+    number: "04",
+    slug: "mohd-sameer-portfolio",
+    title: "Mohd Sameer Portfolio",
+    category: "Portfolio Website",
+    description:
+      "A clean, responsive personal portfolio built for Mohd Sameer, a Credit Manager and finance professional in New Delhi.",
+    technologies: ["Next.js", "TypeScript", "Tailwind CSS"],
+    thumbnail: null,
+    liveUrl: "https://mohdsameer-portfolio.vercel.app",
+    githubUrl: null,
+    featured: true,
+    published: true,
+    tone: "blue",
+    monogram: "M/S",
+  },
 ];
 
 export const pricingPackages: PricingTier[] = [
